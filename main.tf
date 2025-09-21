@@ -1,8 +1,8 @@
 ### PROVIDER
 provider "google" {
-  project = "advancedterraform" #replace this with your project-id
-  region  = "us-central1"
-  zone    = "us-central1-a"
+  project = var.project-id
+  region  = var.region
+  zone    = var.zone
 }
 
 ### NETWORK
@@ -12,11 +12,11 @@ data "google_compute_network" "default" {
 
 ## SUBNET
 resource "google_compute_subnetwork" "subnet-1" {
-  name                     = "subnet1"
-  ip_cidr_range            = "10.127.0.0/20"
+  name                     = var.subnet-name
+  ip_cidr_range            = var.subnet-cidr
   network                  = data.google_compute_network.default.self_link
-  region                   = "us-central1"
-  private_ip_google_access = true
+  region                   = var.region
+  private_ip_google_access = var.private_google_access
 }
 
 resource "google_compute_firewall" "default" {
@@ -29,10 +29,10 @@ resource "google_compute_firewall" "default" {
 
   allow {
     protocol = "tcp"
-    ports    = ["80", "8080", "1000-2000", "22"]
+    ports    = var.firewall-ports
   }
 
-  source_tags = ["web"]
+  source_tags = var.compute-source-tags
 }
 
 ### COMPUTE
@@ -40,8 +40,8 @@ resource "google_compute_firewall" "default" {
 resource "google_compute_instance" "nginx_instance" {
   name         = "nginx-proxy"
   machine_type = "f1-micro"
-  tags = ["web"]
-  
+  tags = var.compute-source-tags
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -52,7 +52,7 @@ resource "google_compute_instance" "nginx_instance" {
     network = data.google_compute_network.default.self_link
     subnetwork = google_compute_subnetwork.subnet-1.self_link
     access_config {
-      
+  
     }
   }
 }
