@@ -1,5 +1,6 @@
 variable "project_id" {
     type = string
+    default = "advanced-terraform-472608"
 }
 
 variable "server_settings" {
